@@ -3,10 +3,12 @@ const ctx = canvas.getContext("2d");
 
 const scoreEl = document.getElementById("score");
 const bestScoreEl = document.getElementById("bestScore");
+const coinCountEl = document.getElementById("coinCount");
 const difficultyEl = document.getElementById("difficulty");
 const skinEl = document.getElementById("skin");
 const bgThemeEl = document.getElementById("bgTheme");
 const startBtn = document.getElementById("startBtn");
+const centerStartBtn = document.getElementById("centerStartBtn");
 const overlay = document.getElementById("overlay");
 const messageEl = document.getElementById("message");
 
@@ -22,6 +24,7 @@ const SPEED_MAP = {
 };
 
 const BOOST_MULTIPLIER = 0.65;
+const COIN_SPAWN_RATE = 0.1;
 
 const SKINS = {
   classic: { head: "#1d5fbe", body: "#2f80ed", bodyAlt: "#4c97f2", radius: 6 },
@@ -52,10 +55,12 @@ const HELL_CONFIG = {
 };
 
 let snake = [];
-let fruit = { x: 8, y: 8, type: "apple", color: "#ff4d6d", leaf: "#2f9e44" };
+let item = { x: 8, y: 8, kind: "fruit", type: "apple", color: "#ff4d6d", leaf: "#2f9e44" };
 let direction = { x: 1, y: 0 };
 let nextDirection = { x: 1, y: 0 };
 let score = 0;
+let coins = 0;
+let revivedUsed = false;
 let bestScores = loadBestScores();
 let gameTimer = null;
 let isRunning = false;
@@ -68,10 +73,12 @@ let obstaclePositions = [];
 let obstacleCounter = HELL_CONFIG.cycleSteps;
 
 bestScoreEl.textContent = getBestScoreForCurrentDifficulty();
+coinCountEl.textContent = coins;
 
 document.addEventListener("keydown", handleKeydown);
 document.addEventListener("keyup", handleKeyup);
 startBtn.addEventListener("click", startGame);
+centerStartBtn.addEventListener("click", startGame);
 skinEl.addEventListener("change", () => {
   if (!isRunning) {
     render();
@@ -84,7 +91,7 @@ difficultyEl.addEventListener("change", () => {
   }
 });
 
-showOverlay("点击“开始游戏”开始");
+showOverlay("点击中间按钮或上方按钮开始");
 render();
 
 function startGame() {
@@ -97,15 +104,19 @@ function startGame() {
   direction = { x: 1, y: 0 };
   nextDirection = { x: 1, y: 0 };
   score = 0;
+  coins = 0;
+  revivedUsed = false;
   scoreEl.textContent = score;
+  coinCountEl.textContent = coins;
   bestScoreEl.textContent = getBestScoreForCurrentDifficulty();
-  fruit = spawnFruit();
+  item = spawnItem();
   isPaused = false;
   boostActive = false;
 
   lockedSkinKey = skinEl.value || "classic";
   skinEl.disabled = true;
   difficultyEl.disabled = true;
+  centerStartBtn.classList.add("hidden");
 
   obstacleState = "none";
   obstaclePositions = [];
@@ -131,17 +142,24 @@ function gameLoop() {
   };
 
   if (isWallCollision(nextHead) || isSelfCollision(nextHead) || isObstacleCollision(nextHead)) {
-    gameOver();
+    handleDeath();
     return;
   }
 
   snake.unshift(nextHead);
 
-  if (nextHead.x === fruit.x && nextHead.y === fruit.y) {
-    score += 1;
-    scoreEl.textContent = score;
-    fruit = spawnFruit();
-    updateBestScore();
+  if (nextHead.x === item.x && nextHead.y === item.y) {
+    if (item.kind === "coin") {
+      coins += 1;
+      coinCountEl.textContent = coins;
+      snake.pop();
+    } else {
+      score += 1;
+      scoreEl.textContent = score;
+      updateBestScore();
+    }
+
+    item = spawnItem();
   } else {
     snake.pop();
   }
@@ -176,7 +194,7 @@ function isObstacleCollision(pos) {
   return obstaclePositions.some((block) => block.x === pos.x && block.y === pos.y);
 }
 
-function spawnFruit() {
+function spawnItem() {
   let point;
 
   do {
@@ -186,10 +204,20 @@ function spawnFruit() {
     };
   } while (isCellOccupied(point.x, point.y));
 
+  if (Math.random() < COIN_SPAWN_RATE) {
+    return {
+      ...point,
+      kind: "coin",
+      color: "#f7c948",
+      ring: "#e09f1f",
+    };
+  }
+
   const pickedFruit = FRUIT_TYPES[Math.floor(Math.random() * FRUIT_TYPES.length)];
 
   return {
     ...point,
+    kind: "fruit",
     type: pickedFruit.type,
     color: pickedFruit.color,
     leaf: pickedFruit.leaf,
@@ -228,9 +256,6 @@ function handleKeydown(event) {
     return;
   }
 
-  // 长按时浏览器会持续触发 keydown（event.repeat = true），
-  // 如果每次都重建定时器会导致循环被不断重置，表现为“卡住不动”。
-  // 因此仅在首次按下时开启加速。
   if (!boostActive && !event.repeat) {
     boostActive = true;
     restartLoop();
@@ -322,15 +347,62 @@ function generateObstaclePositions(count) {
     };
 
     const conflictSnake = snake.some((part) => part.x === point.x && part.y === point.y);
-    const conflictFruit = fruit.x === point.x && fruit.y === point.y;
+    const conflictItem = item.x === point.x && item.y === point.y;
     const conflictObstacle = positions.some((part) => part.x === point.x && part.y === point.y);
 
-    if (!conflictSnake && !conflictFruit && !conflictObstacle) {
+    if (!conflictSnake && !conflictItem && !conflictObstacle) {
       positions.push(point);
     }
   }
 
   return positions;
+}
+
+function handleDeath() {
+  if (coins >= 2 && !revivedUsed) {
+    coins -= 2;
+    coinCountEl.textContent = coins;
+    revivedUsed = true;
+    revive();
+    return;
+  }
+
+  gameOver();
+}
+
+function revive() {
+  const reviveLength = snake.length;
+  const baseY = Math.floor(GRID_SIZE / 2);
+  const startX = Math.min(GRID_SIZE - 1, Math.max(reviveLength - 1, Math.floor(GRID_SIZE / 2) + 3));
+
+  snake = [];
+  for (let i = 0; i < reviveLength; i += 1) {
+    const x = startX - i;
+    const y = baseY + Math.floor(Math.max(0, i - startX) / GRID_SIZE);
+    snake.push({ x: Math.max(0, x % GRID_SIZE), y: Math.min(GRID_SIZE - 1, y) });
+  }
+
+  direction = { x: 1, y: 0 };
+  nextDirection = { x: 1, y: 0 };
+
+  if (difficultyEl.value === "hell") {
+    obstacleState = "none";
+    obstaclePositions = [];
+    obstacleCounter = HELL_CONFIG.cycleSteps;
+  }
+
+  if (isCellOccupied(item.x, item.y)) {
+    item = spawnItem();
+  }
+
+  showOverlay("已消耗 2 金币复活！（长度保留）");
+  render();
+
+  setTimeout(() => {
+    if (isRunning && !isPaused) {
+      hideOverlay();
+    }
+  }, 700);
 }
 
 function gameOver() {
@@ -339,13 +411,14 @@ function gameOver() {
   boostActive = false;
   skinEl.disabled = false;
   difficultyEl.disabled = false;
+  centerStartBtn.classList.remove("hidden");
 
   if (gameTimer) {
     clearInterval(gameTimer);
     gameTimer = null;
   }
 
-  showOverlay(`游戏结束！得分：${score}。点击“开始游戏”再来一局`);
+  showOverlay(`游戏结束！得分：${score}。点击中间按钮或上方按钮再来一局`);
 }
 
 function loadBestScores() {
@@ -395,7 +468,7 @@ function getBgTheme() {
 function render() {
   drawBoard();
   drawHellObstacles();
-  drawFruit();
+  drawItem();
   drawSnake();
 }
 
@@ -475,22 +548,53 @@ function drawSnakeEyes(px, py) {
   ctx.fill();
 }
 
+function drawItem() {
+  if (item.kind === "coin") {
+    drawCoin();
+    return;
+  }
+
+  drawFruit();
+}
+
+function drawCoin() {
+  const cx = item.x * CELL_SIZE + CELL_SIZE / 2;
+  const cy = item.y * CELL_SIZE + CELL_SIZE / 2;
+  const r = CELL_SIZE * 0.28;
+
+  ctx.beginPath();
+  ctx.fillStyle = item.color;
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.strokeStyle = item.ring;
+  ctx.lineWidth = 2;
+  ctx.arc(cx, cy, r * 0.7, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.fillStyle = "rgba(255,255,255,0.65)";
+  ctx.arc(cx - r * 0.35, cy - r * 0.35, r * 0.2, 0, Math.PI * 2);
+  ctx.fill();
+}
+
 function drawFruit() {
-  const cx = fruit.x * CELL_SIZE + CELL_SIZE / 2;
-  const cy = fruit.y * CELL_SIZE + CELL_SIZE / 2;
+  const cx = item.x * CELL_SIZE + CELL_SIZE / 2;
+  const cy = item.y * CELL_SIZE + CELL_SIZE / 2;
   const r = CELL_SIZE * 0.3;
 
-  if (fruit.type === "grape") {
+  if (item.type === "grape") {
     drawGrape(cx, cy, r);
     return;
   }
 
-  if (fruit.type === "orange") {
+  if (item.type === "orange") {
     drawOrange(cx, cy, r);
     return;
   }
 
-  if (fruit.type === "berry") {
+  if (item.type === "berry") {
     drawBerry(cx, cy, r);
     return;
   }
@@ -500,12 +604,12 @@ function drawFruit() {
 
 function drawApple(cx, cy, r) {
   ctx.beginPath();
-  ctx.fillStyle = fruit.color;
+  ctx.fillStyle = item.color;
   ctx.arc(cx, cy, r, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.beginPath();
-  ctx.strokeStyle = fruit.leaf;
+  ctx.strokeStyle = item.leaf;
   ctx.lineWidth = 2;
   ctx.moveTo(cx, cy - r + 2);
   ctx.lineTo(cx + 4, cy - r - 6);
@@ -514,7 +618,7 @@ function drawApple(cx, cy, r) {
 
 function drawOrange(cx, cy, r) {
   ctx.beginPath();
-  ctx.fillStyle = fruit.color;
+  ctx.fillStyle = item.color;
   ctx.arc(cx, cy, r, 0, Math.PI * 2);
   ctx.fill();
 
@@ -525,7 +629,7 @@ function drawOrange(cx, cy, r) {
   ctx.stroke();
 
   ctx.beginPath();
-  ctx.strokeStyle = fruit.leaf;
+  ctx.strokeStyle = item.leaf;
   ctx.lineWidth = 2;
   ctx.moveTo(cx, cy - r + 2);
   ctx.lineTo(cx + 2, cy - r - 5);
@@ -541,7 +645,7 @@ function drawGrape(cx, cy, r) {
     [0.18, 0.65],
   ];
 
-  ctx.fillStyle = fruit.color;
+  ctx.fillStyle = item.color;
   bunch.forEach(([ox, oy]) => {
     ctx.beginPath();
     ctx.arc(cx + ox * CELL_SIZE * 0.5, cy + oy * CELL_SIZE * 0.45, r * 0.45, 0, Math.PI * 2);
@@ -549,7 +653,7 @@ function drawGrape(cx, cy, r) {
   });
 
   ctx.beginPath();
-  ctx.strokeStyle = fruit.leaf;
+  ctx.strokeStyle = item.leaf;
   ctx.lineWidth = 2;
   ctx.moveTo(cx, cy - r - 1);
   ctx.lineTo(cx + 5, cy - r - 6);
@@ -560,7 +664,7 @@ function drawBerry(cx, cy, r) {
   const top = cy - r * 0.15;
 
   ctx.beginPath();
-  ctx.fillStyle = fruit.color;
+  ctx.fillStyle = item.color;
   ctx.moveTo(cx, top - r * 0.9);
   ctx.quadraticCurveTo(cx + r, top - r * 0.3, cx + r * 0.7, top + r * 0.7);
   ctx.quadraticCurveTo(cx, top + r * 1.2, cx - r * 0.7, top + r * 0.7);
@@ -568,7 +672,7 @@ function drawBerry(cx, cy, r) {
   ctx.fill();
 
   ctx.beginPath();
-  ctx.strokeStyle = fruit.leaf;
+  ctx.strokeStyle = item.leaf;
   ctx.lineWidth = 2;
   ctx.moveTo(cx, top - r);
   ctx.lineTo(cx + 3, top - r - 6);

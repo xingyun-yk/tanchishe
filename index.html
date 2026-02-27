@@ -53,11 +53,18 @@
           <span>当前模式最高分</span>
           <strong id="bestScore">0</strong>
         </div>
+        <div class="score-card">
+          <span>金币</span>
+          <strong id="coinCount">0</strong>
+        </div>
       </div>
     </section>
 
     <section class="game-wrap">
       <canvas id="gameCanvas" width="480" height="480"></canvas>
+
+      <button id="centerStartBtn" class="center-start-btn" type="button">开始游戏</button>
+
       <div id="overlay" class="overlay">
         <p id="message">点击“开始游戏”开始</p>
       </div>
@@ -66,6 +73,7 @@
     <footer class="tips">
       <p>控制：↑ ↓ ← → 或 W A S D，空格暂停/继续，长按方向键可加速</p>
       <p>规则：吃到水果 +1 分；撞墙、撞自己、撞障碍物都会结束</p>
+      <p>金币：10% 概率刷出金币，攒够 2 金币可自动复活 1 次</p>
       <p>地狱模式：障碍物会先闪烁预警，随后出现并在一段时间后消失</p>
     </footer>
   </main>

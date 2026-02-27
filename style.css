@@ -129,6 +129,27 @@ canvas {
   display: block;
 }
 
+.center-start-btn {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  padding: 14px 24px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #2f80ed, #57b6ff);
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 22px rgba(47, 128, 237, 0.35);
+}
+
+.center-start-btn.hidden {
+  display: none;
+}
+
 .overlay {
   position: absolute;
   inset: 0;
