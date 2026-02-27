@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>清新蓝·贪吃蛇</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <main class="container">
+    <header class="header">
+      <h1>贪吃蛇小游戏</h1>
+      <p class="subtitle">WASD / 方向键控制，撞墙结束，冲击最高分！</p>
+    </header>
+
+    <section class="panel">
+      <div class="control-row">
+        <label for="difficulty">难度模式</label>
+        <select id="difficulty">
+          <option value="easy">简单</option>
+          <option value="normal" selected>普通</option>
+          <option value="hard">困难</option>
+        </select>
+
+        <label for="skin">贪吃蛇皮肤</label>
+        <select id="skin">
+          <option value="classic" selected>经典蓝</option>
+          <option value="neon">霓虹电光</option>
+          <option value="mint">薄荷清新</option>
+          <option value="sunset">落日暖橙</option>
+        </select>
+
+        <button id="startBtn">开始游戏</button>
+      </div>
+
+      <div class="scoreboard">
+        <div class="score-card">
+          <span>当前得分</span>
+          <strong id="score">0</strong>
+        </div>
+        <div class="score-card">
+          <span>最高得分</span>
+          <strong id="bestScore">0</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="game-wrap">
+      <canvas id="gameCanvas" width="480" height="480"></canvas>
+      <div id="overlay" class="overlay">
+        <p id="message">点击“开始游戏”开始</p>
+      </div>
+    </section>
+
+    <footer class="tips">
+      <p>控制：↑ ↓ ← → 或 W A S D，空格暂停/继续</p>
+      <p>规则：吃到水果 +1 分，撞墙或撞到自己游戏结束</p>
+    </footer>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,173 @@
+:root {
+  --bg-1: #eef7ff;
+  --bg-2: #d9ecff;
+  --primary: #2f80ed;
+  --primary-deep: #1d5fbe;
+  --panel: rgba(255, 255, 255, 0.78);
+  --text: #1f3450;
+  --muted: #5b7596;
+  --accent: #57b6ff;
+  --danger: #ff5f7a;
+  --border: #b9dcff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: var(--text);
+  background: radial-gradient(circle at top left, var(--bg-1), var(--bg-2));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.container {
+  width: min(900px, 100%);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 16px 40px rgba(34, 108, 201, 0.18);
+  padding: 24px;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 2rem;
+}
+
+.subtitle {
+  margin: 8px 0 0;
+  color: var(--muted);
+}
+
+.panel {
+  margin-top: 18px;
+  display: grid;
+  gap: 14px;
+}
+
+.control-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.control-row label {
+  font-weight: 600;
+}
+
+select,
+button {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 1rem;
+  color: var(--text);
+  background: #fff;
+}
+
+button {
+  border-color: transparent;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 16px rgba(47, 128, 237, 0.25);
+}
+
+.scoreboard {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.score-card {
+  flex: 1 1 160px;
+  background: #f7fbff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.score-card span {
+  color: var(--muted);
+}
+
+.score-card strong {
+  font-size: 1.4rem;
+  color: var(--primary-deep);
+}
+
+.game-wrap {
+  margin-top: 18px;
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+canvas {
+  width: 100%;
+  height: auto;
+  background: linear-gradient(180deg, #f6fbff 0%, #e8f5ff 100%);
+  display: block;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(13, 41, 75, 0.35);
+  color: #fff;
+  text-align: center;
+  transition: opacity 0.2s ease;
+}
+
+.overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#message {
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 12px;
+  padding: 14px 20px;
+  font-size: 1.1rem;
+}
+
+.tips {
+  margin-top: 16px;
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+@media (max-width: 640px) {
+  .container {
+    padding: 18px;
+  }
+
+  .header h1 {
+    font-size: 1.6rem;
+  }
+}
