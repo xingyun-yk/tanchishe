@@ -12,7 +12,7 @@
   <main class="container">
     <header class="header">
       <h1>贪吃蛇小游戏</h1>
-      <p class="subtitle">WASD / 方向键控制，撞墙结束，冲击最高分！</p>
+      <p class="subtitle">W A S D / 方向键控制，空格暂停，挑战各模式最高分！</p>
     </header>
 
     <section class="panel">
@@ -22,6 +22,7 @@
           <option value="easy">简单</option>
           <option value="normal" selected>普通</option>
           <option value="hard">困难</option>
+          <option value="hell">地狱</option>
         </select>
 
         <label for="skin">贪吃蛇皮肤</label>
@@ -30,6 +31,14 @@
           <option value="neon">霓虹电光</option>
           <option value="mint">薄荷清新</option>
           <option value="sunset">落日暖橙</option>
+        </select>
+
+        <label for="bgTheme">背景主题</label>
+        <select id="bgTheme">
+          <option value="ocean" selected>海盐蓝</option>
+          <option value="mint">薄荷青</option>
+          <option value="sunset">晚霞橙</option>
+          <option value="night">深海夜</option>
         </select>
 
         <button id="startBtn">开始游戏</button>
@@ -41,7 +50,7 @@
           <strong id="score">0</strong>
         </div>
         <div class="score-card">
-          <span>最高得分</span>
+          <span>当前模式最高分</span>
           <strong id="bestScore">0</strong>
         </div>
       </div>
@@ -55,8 +64,9 @@
     </section>
 
     <footer class="tips">
-      <p>控制：↑ ↓ ← → 或 W A S D，空格暂停/继续</p>
-      <p>规则：吃到水果 +1 分，撞墙或撞到自己游戏结束</p>
+      <p>控制：↑ ↓ ← → 或 W A S D，空格暂停/继续，长按方向键可加速</p>
+      <p>规则：吃到水果 +1 分；撞墙、撞自己、撞障碍物都会结束</p>
+      <p>地狱模式：障碍物会先闪烁预警，随后出现并在一段时间后消失</p>
     </footer>
   </main>
 
